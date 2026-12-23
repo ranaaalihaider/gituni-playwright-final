@@ -1,0 +1,343 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitUni / Test runner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 "Segoe UI",sans-serif;--bg:#fff;--layer:#f2f6fa;--ink:#152941;--sub:#50657b;--line:#d9e3ed;--hover:#edf5fd;--pick:#deefff;--accent:#095eb4;--ok:#087653;--bad:#b5203d;--wait:#915500;--brand:#125fce;--mono:Consolas,monospace;color:var(--ink);background:var(--bg);color-scheme:light}
+body.dark{color-scheme:dark;--bg:#101b2b;--layer:#0b1422;--ink:#eef5ff;--sub:#a3b7cf;--line:#25374b;--hover:#192e45;--pick:#183a60;--accent:#8dcaff;--ok:#56e1b1;--bad:#ff8794;--wait:#ffca70}
+button,input,select{font:inherit;min-width:0;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:5px;height:31px;padding:0 9px}
+button,select,summary{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:500}button:disabled{opacity:.48;cursor:default}button:enabled:hover,select:hover{background:var(--hover)}:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+svg{width:16px;height:16px;flex-shrink:0;vertical-align:middle}button svg{pointer-events:none}small,.sub,dt{color:var(--sub);font-size:12px}strong,b,h1,h2{font-weight:600}h1,h2,p,dl,dd{margin:0}h1{font-size:18px;letter-spacing:-.45px}h2{font-size:18px;line-height:1.25;letter-spacing:-.3px}code,.mono{font:12px var(--mono)}.row,header,footer{display:flex;align-items:center;gap:9px}.push{margin-left:auto}.bare{border:0;background:none}.primary{color:#ffffff;background:var(--brand);border:1px solid #125fce;font-weight:650}.primary:enabled:hover{background:#0a50b5}
+#app{height:100dvh;display:grid;grid-template-columns:202px minmax(0,1fr);grid-template-rows:50px minmax(0,1fr) 25px}
+header,footer{grid-column:1/-1;padding:0 15px;background:var(--layer)}header{border-bottom:1px solid var(--line)}header b{font-size:18px;letter-spacing:-.8px}.brand{display:flex;width:26px;height:26px;align-items:center;justify-content:center;background:var(--brand);color:#ffffff;border-radius:6px}.brand svg{width:20px;height:20px}.slash{color:var(--sub);margin:0 4px}#history{max-width:205px}#overlay{border-color:var(--sub)}footer{font-size:11px;color:var(--sub);border-top:1px solid var(--line)}footer code{font-size:11px}
+aside{background:var(--layer);overflow:auto;border-right:1px solid var(--line);padding:0 9px 12px}
+.label{font-size:10.5px;letter-spacing:1.25px;font-weight:650;color:var(--sub);text-transform:uppercase;margin:18px 9px 7px}
+aside button{width:100%;justify-content:start;text-align:left;background:none;border:0;gap:10px;font-size:12.5px;height:30px;padding:0 9px}aside button.on{color:var(--accent);background:var(--pick);font-weight:650}aside button small{margin-left:auto;font:11px var(--mono)}aside code{color:var(--sub);font-size:11px}aside .on code{color:inherit}#mods button{height:28px}#mods{padding-top:2px}hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+main{display:flex;min-width:0;flex-direction:column}#tools,#filters{padding:0 16px;flex-shrink:0}#tools{height:54px}#filters{padding-bottom:13px;gap:7px}#filters select{flex:1;max-width:165px;font-size:12px}#filters #module{max-width:310px;flex:1.55}#search{width:100%;border:none;background:none;padding:0 2px}#find{background:var(--layer);border:1px solid var(--line);padding:0 9px;border-radius:5px;flex:1.6;color:var(--sub);min-width:135px}#route{font:11px var(--mono);color:var(--sub)}#route:before{content:'';width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--ok);margin:0 6px 1px 0}#count{font:12px var(--mono);color:var(--sub)}#credentials{padding:7px 16px;background:var(--layer);border-top:1px solid var(--line);font-size:12px}#credentials p{margin:7px 0}#credentials input{width:24%}label{display:flex;align-items:center;font-size:12px;gap:4px}input[type=checkbox]{height:auto;accent-color:var(--accent)}
+#workspace{flex:1;display:grid;min-height:0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) clamp(338px,30vw,475px)}
+#catalog,#inspector{display:flex;min-width:0;flex-direction:column;min-height:0}#list,#detail{overflow:auto;scrollbar-width:thin;flex:1}#inspector{border-left:1px solid var(--line)}
+.columns,.case{display:grid;grid-template-columns:60px minmax(0,1fr) 58px 88px 97px;gap:8px;padding:0 15px;align-items:center}
+.columns,.panel{min-height:34px;background:var(--layer);font-size:12px;color:var(--sub);border-bottom:1px solid var(--line);font-weight:600}.panel{padding:0 16px}
+.case{width:100%;text-align:left;height:36px;border:none;border-bottom:1px solid var(--line);border-radius:0;font-size:12.5px;font-weight:400}.case>span{overflow:hidden;text-overflow:ellipsis}.case code{color:var(--sub)}.case .scenario,.case .mod{font-size:12px;color:var(--sub)}.case.chosen{box-shadow:inset 3px 0 var(--brand);background:var(--pick)}.chosen code{color:var(--accent);font-weight:bold}
+.status{display:flex;align-items:center;gap:5px;color:var(--sub);font-size:12px}.status svg{width:14px;height:14px}.Passed{color:var(--ok)}.Failed{color:var(--bad)}.Running,.Blocked{color:var(--wait)}
+#detail{padding:16px 18px;line-height:1.5;overflow-wrap:anywhere}#detail h2{margin:9px 0 6px}#detail p{color:var(--sub);font-size:12.5px}#detail dl{margin-top:13px}#detail dl>div{display:grid;grid-template-columns:95px 1fr;gap:8px;margin:6px 0}#detail .wide{display:block;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}#detail .wide dt{font-weight:600;margin-bottom:4px}dd{white-space:pre-line}#actions{border-top:1px solid var(--line);padding:10px 15px}#actions button{flex:1}.key{font:11px var(--mono);color:var(--sub);padding:0 4px;border:1px solid var(--line);border-radius:3px}
+#summary{background:var(--layer);border-top:1px solid var(--line)}#consolebar{padding:0 12px;height:39px;gap:13px}#stats{display:flex;gap:14px;font-size:12px}#stats strong{font:600 13px var(--mono);margin-right:4px}#progress{height:2px;width:100%;background:var(--line);display:flex}#progress i{transition:width .2s}#log{height:clamp(86px,14vh,205px);margin:0;padding:7px 16px;font:12px/1.65 var(--mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#log div{display:grid;grid-template-columns:45px 68px 88px 1fr;gap:4px}#log em{font-style:normal;color:var(--sub)}#summary.closed #log,#summary.closed #media{display:none}#summary.big #log{height:40vh}#media:not(:empty){padding:4px 15px}a{color:var(--accent)}#paper,[hidden]{display:none!important}#notice{color:var(--accent)}#nav button,#mods button{position:relative}
+@media(max-width:1200px){.columns,.case{grid-template-columns:52px minmax(0,1fr) 48px 94px}.scenario{display:none}#app{grid-template-columns:175px minmax(0,1fr)}#stats{gap:7px}#tools{gap:6px}#tools label{font-size:11px}#route{display:none}}
+@media(max-width:975px){#app{grid-template-columns:1fr}aside{display:none}#app.menu aside{display:block;position:absolute;top:50px;bottom:25px;z-index:4;width:210px}#workspace{grid-template-columns:1fr 315px}#stats span:nth-child(n+4),.crumb{display:none}}
+@media(min-width:976px){#toggle{display:none}}
+@media(max-width:760px){#app{height:auto;display:block}header,#tools,#filters,#consolebar,footer{flex-wrap:wrap;height:auto;padding:8px!important}#workspace{display:block}#list{max-height:39vh}#detail{overflow:visible}#inspector{border-top:1px solid var(--line)}#history{max-width:143px}#app.menu aside{position:fixed}footer .push,#expand{display:none}#log div{grid-template-columns:28px 57px 60px 1fr}}
+@media print{#app{display:none}#paper{display:block!important;color:black;background:white}article{break-inside:avoid;padding:10px;border-bottom:1px solid gray}}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);width:min(570px,94vw);border-radius:9px;padding:0;box-shadow:0 18px 80px #0005}dialog::backdrop{background:#080b1099}dialog section{padding:19px 22px}dialog section+section{border-top:1px solid var(--line)}dialog p{margin:7px 0 13px;color:var(--sub)}#path{flex:1;font:13px var(--mono)}#checks{margin:12px 0;overflow-wrap:anywhere}#checks div{padding:4px 0}#checks div+div{border-top:1px solid var(--line)}#checks small{display:block}#needs{padding:8px 17px;background:var(--pick);color:var(--accent)}#needs button{margin-left:10px}#savebar{background:var(--layer);flex-wrap:wrap}#feedback{overflow-wrap:anywhere;margin:8px 0 0}#liveOnly{height:auto;accent-color:var(--accent)}#summarySettings{color:var(--sub);font:12px var(--mono)}
+
+body.dark{--brand:#3989fc}
+body.dark .primary,body.dark .brand{background:#2169d6;border-color:#3989fc}
+body.dark .primary:enabled:hover{background:#2877eb}
+.brand{border-radius:8px}
+aside button.on{box-shadow:inset 3px 0 var(--brand)}
+#inspector{background:color-mix(in srgb,var(--layer) 45%,var(--bg))}
+#overlay{border-color:var(--line);color:var(--accent)}
+#credentials summary{color:var(--accent);font-weight:600}
+.status.Running,.Running{color:var(--accent)}
+input[type=checkbox]{accent-color:var(--brand)}
+#power{width:31px;height:31px;flex:none;padding:0;color:white;background:#d9232a;border:0;border-radius:50%;margin-left:3px}
+#power svg{width:20px;height:20px}
+#power:hover,#exitNow:hover{background:#b81420}
+#power:focus-visible{outline-offset:3px}
+#exitBox{width:min(390px,92vw);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#exitBox p{margin-top:10px;color:var(--sub);line-height:1.6}
+#exitNow{background:#cf202d;color:white;border:0}
+#exitBox .row{background:var(--layer);justify-content:flex-end;padding:14px 20px}
+#exitBox #exitError{color:var(--bad)}
+#exitError:empty{display:none}
+@media(max-width:880px){header .crumb{display:none}header{gap:5px}#history{max-width:145px}}
+</style><link rel="stylesheet" href="/sheet.css">
+<dialog id="prefs" aria-labelledby="prefTitle">
+<section class="row"><h2 id="prefTitle">Settings</h2><button class="bare push" id="closePrefs" aria-label="Close settings">✕</button></section>
+<section>
+<div class="row"><b>Local project</b><label class="push"><input id="liveOnly" type="checkbox"> Live only</label></div>
+<p>Choose the trusted GitUni folder containing apps, services, packages and fixtures. Local tests execute code from this folder.</p>
+<div class="row"><input id="path" autocomplete="off" spellcheck="false" placeholder="Paste the full project path" aria-label="GitUni root folder"><button id="browse">Browse…</button></div>
+<div id="checks"></div>
+<button id="validate">Validate project</button>
+<div id="feedback" role="status"></div>
+</section>
+<section><b>Live testing</b><p>Functional and Automated tests use <strong>https://www.gituni.online</strong> directly. They require Edge and Playwright, but no GitUni source folder.</p><span id="summarySettings"></span></section>
+<section class="row" id="savebar"><button id="cancel" class="push">Cancel</button><button class="primary" id="saveSettings">Save configuration</button></section>
+</dialog><dialog id="exitBox" aria-labelledby="exitTitle"><section><h2 id="exitTitle">Close GitUni testing?</h2><p id="exitInfo"></p><p id="exitError" role="alert"></p></section><section class="row"><button id="exitCancel" autofocus>Cancel</button><button id="exitNow">Stop and close</button></section></dialog><dialog id="caseSheet" aria-labelledby="sheetTitle">
+ <div class="sheetTop"><div><div id="sheetRef"></div><h2 id="sheetTitle"></h2></div><span class="push" id="sheetStatus"></span><button id="closeSheet" autofocus>Close</button></div>
+ <div id="testTabs"><button id="viewCode">Test code</button><button id="viewSheet">Test case</button><button class="push" id="copyCode">Copy code</button></div>
+ <article id="sourceView" hidden><div id="fileRef"></div><pre tabindex="0"><code id="testSource"></code></pre><div id="codeResult" aria-live="polite"></div></article>
+ <article id="sheetBody"></article>
+ <div class="sheetBottom"><span id="sheetHint"></span><span class="push"></span><button id="printSheet">Print / Save PDF</button><button class="primary" id="terminalRun">Run in terminal</button></div>
+ </dialog><div id="app">
+<header><button id="toggle" class="bare" title="Show navigation" data-icon="menu"></button><div class="brand" data-icon="branch"></div><b>GitUni</b><span class="crumb slash">/</span><span class="crumb">Test runner</span><select class="push" id="history" aria-label="Run history"></select><button id="export" class="bare" data-icon="download">CSV</button><button class="bare" id="print" data-icon="print">PDF</button><button id="overlay" data-icon="overlay">Overlay</button><button id="settings" data-icon="rules">Settings</button><button id="theme" title="Switch theme" data-icon="theme" class="bare"></button><button id="power" title="Stop and close GitUni testing" aria-label="Stop and close GitUni testing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="round"><path d="M12 2v10M6.1 5.6a9 9 0 1 0 11.8 0"/></svg></button></header>
+<aside><div class="label">Test suites</div><nav id="nav"></nav><hr><div class="label">Modules</div><div id="mods"></div></aside>
+<main><div class="row" id="tools"><h1 id="heading">All local</h1><span id="count"></span><span id="route"></span><div class="push"></div><label><input id="demo" type="checkbox" checked>Visible demo</label><label><input id="video" type="checkbox">Guest video</label><button id="again" data-icon="retry">Retry failed</button><button id="stop" class="Failed">Stop</button><button id="batch" class="primary"></button></div>
+<div id="needs" hidden>Local tests need a valid GitUni folder. Live testing is available.<button id="configure">Choose folder</button></div><div id="filters" class="row"><label id="find" data-icon="search"><input type="search" id="search" placeholder="Find a case, ID or requirement"><span class="key">/</span></label><select hidden id="env"></select><select id="module" aria-label="Module"></select><select id="suite" aria-label="Suite"></select><select id="scenario" aria-label="Scenario"></select><select id="outcome" aria-label="Result"></select></div>
+<details class="card" id="credentials"><summary>Live access <span id="accountStatus">· Checking saved accounts</span></summary>
+<p>Saved accounts are used automatically. Choose Change account to enter a different sign-in for one run. Save defaults replaces the selected Windows account details.</p>
+<div class="bar" style="margin-bottom:7px"><button id="editUser">Change user account</button><button id="editAdmin">Change admin account</button></div><div class="bar"><input id="user" placeholder="User email" autocomplete="off"><input id="up" type="password" placeholder="User password" autocomplete="new-password"><input id="admin" placeholder="Admin email" autocomplete="off"><input id="ap" type="password" placeholder="Admin password" autocomplete="new-password"></div>
+<div class="bar" style="margin-top:7px;gap:9px"><button id="saveAccounts">Save defaults</button><button id="forgetAccounts">Forget saved accounts</button><span id="accountFeedback" role="status"></span></div></details>
+<div id="workspace"><section id="catalog"><div class="columns"><span>ID</span><span>Test case</span><span>Module</span><span class="scenario">Scenario</span><span>Result</span></div><div id="list"></div></section>
+<section id="inspector"><div class="row panel">Case details<span class="push"></span><button id="showCase">Show test case</button><button class="bare" title="Previous case" id="prev" data-icon="up"></button><button class="bare" title="Next case" id="next" data-icon="down"></button></div><div id="detail"></div><div id="actions" class="row"><button id="mod">Run module</button><button id="one" class="primary" data-icon="play">Run case</button></div></section></div>
+<section id="summary"><div class="row" id="consolebar"><b data-icon="terminal"> Execution log</b><div class="stats" id="stats"></div><div class="push"></div><button class="bare" id="expand" title="Expand log" data-icon="expand"></button><button id="collapse" class="bare" data-icon="down" title="Collapse log"></button></div><div id="progress"></div><div id="log"></div><div id="media"></div></section>
+</main><footer><span id="state"></span><span id="notice"></span><span class="push">↑ ↓ Navigate cases</span><span> / Search</span></footer></div><div id="paper"></div>
+<script>
+const glyphs={menu:'M3 5h18M3 12h18M3 19h18',branch:'M6 3v12m0 0c0-6 12-2 12-9M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',overlay:'M3 3h18v18H3zM12 12h9v9h-9z',theme:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10z',retry:'M3 4v6h6M3 10a9 9 0 1 1 2 8',search:'M17 10a7 7 0 1 0-14 0a7 7 0 1 0 14 0m-2 5 6 6',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',play:'M6 4v16l13-8z',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',terminal:'M4 6l6 6-6 6m9 0h7',all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',unit:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10',rules:'M4 5h16M4 12h16M4 19h16M9 3v4m7 3v4M8 17v4',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8',web:'M3 4h18v16H3zM3 9h18M6 6.5h1',auto:'M13 2 4 14h7l-1 8 10-13h-8z',plan:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4',Passed:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0M8 12l3 3 5-6',Failed:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0M9 9l6 6m0-6-6 6',other:'M21 12a9 9 0 1 0-18 0a9 9 0 1 0 18 0M12 7v5l3 2'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+(glyphs[k]||glyphs.other)+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
+
+const $=s=>document.getElementById(s),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const token='__TOKEN__'
+const get=async p=>(await fetch(p)).json(),post=async(p,data)=>(await fetch(p,{method:'POST',headers:{'X-Run-Token':token,'Content-Type':'application/json'},body:JSON.stringify(data)})).json()
+let config={ready:false,project:''}
+function showChecks(info){
+ $('path').title=info.project; $('path').scrollLeft=$('path').scrollWidth; $('checks').innerHTML=info.checks.map(c=>'<div class="'+(c.ok?'Passed':'Failed')+'">'+(c.ok?'✓  ':'×  ')+esc(c.label)+(c.ok?'':'<small>'+esc(c.issues.join(', '))+'</small>')+'</div>').join('')
+ $('feedback').textContent=info.ready?'Ready for local tests.':info.project?'Resolve missing files or use Live only.':'Local project disconnected. Live tests remain available.'
+}
+function changed(){
+ const off=$('liveOnly').checked
+ $('path').disabled=$('browse').disabled=$('validate').disabled=off
+ $('checks').textContent=''
+ $('feedback').textContent=off?'Saving will disconnect the local folder without changing its files.':''
+}
+$('settings').onclick=$('configure').onclick=async()=>{
+ config=await get('/settings')
+ $('path').value=config.project
+ $('liveOnly').checked=false
+ changed();showChecks(config)
+ $('summarySettings').textContent='Node.js '+config.node+'  ·  '+(config.ready?'Saved mode: Local and live':'Saved mode: Live only')
+ $('prefs').showModal()
+ $('path').scrollLeft=$('path').scrollWidth
+}
+$('cancel').onclick=$('closePrefs').onclick=()=>$('prefs').close()
+$('liveOnly').onchange=changed
+$('path').oninput=changed
+$('browse').onclick=async()=>{
+ $('browse').disabled=true;$('feedback').textContent='Select a folder in the Windows dialog.'
+ try{
+ const result=await post('/browse',{})
+ if(result.project){$('path').value=result.project;changed();$('path').scrollLeft=$('path').scrollWidth;await apply(false)}
+ else $('feedback').textContent=result.error||'Selection cancelled.'
+ }finally{$('browse').disabled=$('liveOnly').checked}
+}
+async function apply(save){
+ let project=$('liveOnly').checked?'':$('path').value.trim()
+ if(!project&&!$('liveOnly').checked){$('feedback').textContent='Select a folder or check Live only.';return}
+ const info=await post(save?'/settings':'/validate',{project})
+ if(info.error){$('feedback').textContent=info.error;return}
+ showChecks(info)
+ if(info.saved){
+ config=info;$('prefs').close();historyId='';await historyList()
+ run=null;setMode(config.ready?'Local':'Automated')
+ $('notice').textContent=config.ready?'Local project saved.':'Live only saved.'
+ }
+}
+$('validate').onclick=()=>apply(false)
+$('saveSettings').onclick=()=>apply(true)
+let sessionId='',sessionGroups={},exporting=false
+let latest={},mode='Local',pool=[],cases=[],visible=[],selected,run=null,lookup={},busy=false,historyId=''
+const options=(id,title,values)=>$(id).innerHTML='<option value="">'+title+'</option>'+values.map(x=>'<option>'+esc(x)+'</option>').join('')
+const modes=['Local','Unit','Business rules','Integration','Functional','Automated','Planned']
+function setMode(m){
+ mode=m
+ const live=['Functional','Automated'].includes(m),planned=m==='Planned'
+ const env=live?'Live':planned?'Planned':'Local'
+ $('env').innerHTML='<option>'+env+'</option>'
+ $('route').textContent=live?'gituni.online':planned?'View only':'Local'
+ const names=['All local','Unit','Business rules','Integration','Functional','Automated · Live','Planned']
+ $('heading').textContent=names[modes.indexOf(m)]
+ $('nav').innerHTML=modes.map((x,i)=>'<button class="'+(x===m?'on':'')+'">'+icon(['all','unit','rules','link','web','auto','plan'][i])+names[i]+'</button>').join('')
+ $('outcome').value='';$('outcome').hidden=planned
+ $('app').classList.remove('menu')
+ $('needs').hidden=live||planned||config.ready; $('route').title=live?'https://www.gituni.online':config.project; $('credentials').hidden=!live
+ for(const k of ['demo','video'])$(k).parentNode.style.display=live?'':'none'
+ pool=cases.filter(r=>r.env===env&&(['Local','Automated','Planned'].includes(m)||r.type===m))
+ options('suite','All suites',[...new Set(pool.flatMap(r=>r.suites))])
+ $('suite').hidden=planned
+ options('scenario','All scenarios',[...new Set(pool.map(r=>r.scenario))])
+ $('search').value='';$('module').value=''
+ match()
+}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)setMode(modes[[...$('nav').children].indexOf(b)])}
+const statusOf=r=>r.planned?'Planned':lookup[r.id]?.status||(historyId?'Not in run':latest[r.id]?.status||'Not run')
+function match(){
+ lookup=Object.fromEntries((run?.items||[]).map(i=>[i.id,i]))
+ $('list').scrollTop=0
+ document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',b.title===$('module').value))
+
+ const query=$('search').value.trim().toLowerCase()
+ visible=pool.filter(r=>(!$('outcome').value||statusOf(r)===$('outcome').value)&&['module','scenario'].every(k=>!$(k).value||r[k]===$(k).value)&&(!$('suite').value||r.suites.includes($('suite').value))&&[r.id,r.fr,r.title,r.input,r.name,r.description].join(' ').toLowerCase().includes(query))
+ if(!visible.includes(selected))selected=visible[0]
+ paint()
+}
+$('overlay').onclick=async()=>{const v=await post('/overlay',{});$('notice').textContent=v.error||'Live overlay opened. Use − for compact mode and + to expand.'}
+function paint(){
+ lookup=Object.fromEntries((run?.items||[]).map(i=>[i.id,i]))
+ const rows=Object.values(lookup),n=s=>rows.filter(r=>r.status===s).length,passed=n('Passed'),failed=n('Failed'),blocked=n('Blocked'),done=passed+failed+blocked+n('Skipped')
+ $('stats').innerHTML=[['Passed',passed],['Failed',failed],['Blocked',blocked],['Remaining',rows.length-done]].map(([s,v])=>'<span class="'+s+'"><strong>'+v+'</strong>'+s+'</span>').join('')
+ $('count').textContent=visible.length+' / '+pool.length
+ $('list').innerHTML=visible.map(r=>{const s=statusOf(r);return '<button class="case '+(r===selected?'chosen':'')+'" data-id="'+r.id+'" title="'+esc(r.title+' — '+r.module)+'"><code>'+r.id+'</code><span>'+esc(r.title)+'</span><span class="mod">M'+String(r.num).padStart(2,'0')+'</span><span class="scenario">'+r.scenario+'</span><span class="status '+s+'">'+icon(s)+(r.planned?'Planned':s)+'</span></button>'}).join('')||'<p style="padding:20px">No matches. Clear your filters or select Planned.</p>'
+ $('prev').disabled=visible.indexOf(selected)<=0;$('next').disabled=visible.indexOf(selected)>=visible.length-1
+ const r=selected,o=lookup[r?.id]||(!historyId&&latest[r?.id])
+ $('detail').innerHTML=r?'<div class="row"><code>'+r.id+' / '+esc(r.fr)+'</code><span class="push status '+statusOf(r)+'">'+icon(statusOf(r))+statusOf(r)+'</span></div><h2 style="margin-top:12px">'+esc(r.title)+'</h2><p>'+esc(r.module)+'</p><dl>'+[['Test type',r.type+' · '+r.scenario],['Runner',r.runner+' / '+r.env],['Requires',r.pre],['Description',r.description],['Input',r.input],['Expected',r.expected],['Observed',r.planned?'Planned':o?o.status+' · '+o.actual+(o.ms?' · '+o.ms+' ms':'')+(!lookup[r.id]?' · '+o.folder:''):'No execution in this run'],['Source',r.file||'Acceptance plan'],['Suites',r.suites.join(', ')||'Manual verification']].map(([k,v],i)=>'<div class="'+([3,4,5,6].includes(i)?'wide':'')+'"><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'Select a matching test to inspect its inputs.'
+ $('showCase').disabled=!r;window.updateSheet?.();$('mod').title='Run the filtered cases in the selected module';$('detail').classList.toggle('planned',!!r?.planned);
+ $('batch').innerHTML=icon('play')+' Run '+visible.length
+ $('actions').hidden=$('batch').hidden=mode==='Planned'
+ $('again').hidden=!pool.some(x=>lookup[x.id]?.status==='Failed');$('stop').hidden=!busy
+ $('one').disabled=$('mod').disabled=busy||!r||r.planned;$('batch').disabled=busy||!visible.length||mode==='Planned';$('again').disabled=busy||!pool.some(x=>lookup[x.id]?.status==='Failed');$('stop').disabled=!busy;$('history').disabled=busy
+ $('settings').disabled=$('configure').disabled=busy
+ if(!config.ready&&pool[0]?.env==='Local')$('one').disabled=$('mod').disabled=$('batch').disabled=$('again').disabled=true
+ const scope=historyId||sessionId
+ const totalRuns=sessionGroups[scope]?.length||(scope.startsWith('run-')?1:0)
+ $('print').disabled=$('export').disabled=busy||exporting||!totalRuns
+ for(const b of ['print','export'])$(b).title=busy?'Finish or stop the run before exporting':'Download '+totalRuns+' run(s) including all attempts'
+ $('history').disabled=busy
+ $('state').textContent=run?new Date(run.time).toLocaleString()+' · '+(run.finished?'Complete':'Running')+' · '+done+'/'+rows.length:'Ready'
+ $('progress').innerHTML=[[passed,'ok'],[failed,'bad'],[blocked+n('Skipped'),'wait']].map(([num,col])=>'<i style="background:var(--'+col+');width:'+num*100/(rows.length||1)+'%"></i>').join('')
+ const log=$('log'),bottom=log.scrollHeight-log.clientHeight-log.scrollTop<12
+ log.innerHTML=run?.log.map((line,j)=>{const [,id,status,info]=line.match(/^(\S+)\s+(Passed|Failed|Running|Blocked|Skipped)\s+(.*)$/s)||['','','',line];return '<div><em>'+String(j+1).padStart(3,'0')+'</em><b>'+esc(id)+'</b><span class="'+status+'">'+status+'</span><span>'+esc(info)+'</span></div>'}).join('')||'Ready for a test run.'
+ if(bottom||!busy)log.scrollTop=log.scrollHeight
+ $('media').innerHTML=rows.filter(r=>r.file&&r.file.endsWith('.png')).map(r=>'<a target="_blank" href="/media?id='+run.folder+'&name='+r.file+'">'+r.id+' screenshot</a> &nbsp; ').join('')+(run?.video?'<a href="/media?id='+run.folder+'&name=Guest.webm" target="_blank">Guest recording</a>':'')
+}
+const roles=[['user','up'],['admin','ap']]
+let savedAccounts={}
+function accountInput(role,key){
+ if($(key).disabled)return null
+ const email=$(role).value.trim(),password=$(key).value
+ if(!password&&(!email||email===savedAccounts[role]))return null
+ if(!email||!password)throw Error('Enter both the '+role+' email and password, or clear both to use the default.')
+ return {email,password}
+}
+function editAccount(role,key,editing){
+ const btn=$(role==='user'?'editUser':'editAdmin')
+ btn.hidden=!savedAccounts[role]
+ btn.textContent=(editing?'Use saved ':'Change ')+role+' account'
+ for(const id of [role,key]){$(id).value='';$(id).disabled=!editing}
+}
+for(const [role,key] of roles){
+ $(role==='user'?'editUser':'editAdmin').onclick=()=>editAccount(role,key,$(key).disabled)
+}
+function showAccounts(){
+ const names=[]
+ for(const [role,key] of roles){
+  $(role).placeholder=savedAccounts[role]|| (role==='user'?'User email':'Admin email')
+  $(key).placeholder=savedAccounts[role]?'Saved '+role+' password':(role==='user'?'User password':'Admin password')
+  editAccount(role,key,!savedAccounts[role])
+  if(savedAccounts[role])names.push(role)
+ }
+ $('accountStatus').textContent=names.length?'· Using saved '+names.join(' and '):'· No saved accounts'
+ $('forgetAccounts').disabled=!names.length
+}
+async function accountsAction(action){
+ if(action==='clear'&&!confirm('Remove both saved accounts from this Windows profile?'))return
+ const accounts={}
+ try{
+  if(action==='save'){
+   for(const [role,key] of roles){
+    const a=accountInput(role,key)
+    if(a)accounts[role]=a
+   }
+  }
+  if(action==='save'&&Object.keys(accounts).some(role=>savedAccounts[role])&&!confirm('Replace the saved sign-in for '+Object.keys(accounts).join(' and ')+'?'))return
+  const data=await post('/accounts',{action,accounts})
+  if(data.error)throw Error(data.error)
+  savedAccounts=data
+  if(action!=='read')for(const k of ['user','up','admin','ap'])$(k).value=''
+  showAccounts()
+  $('accountFeedback').textContent=action==='save'?'Defaults saved':action==='clear'?'Accounts removed':''
+ }catch(e){$('accountFeedback').textContent=e.message;if(action==='read')$('accountStatus').textContent='· Defaults unavailable'}
+}
+$('saveAccounts').onclick=()=>accountsAction('save')
+$('forgetAccounts').onclick=()=>accountsAction('clear')
+const accountsReady=accountsAction('read')
+$('power').onclick=()=>{
+ $('exitInfo').textContent='This closes the dashboard, overlay and local test server. If a test run is active, completed results are saved and unfinished checks are marked skipped.'
+ $('exitError').textContent=''
+ $('exitBox').showModal()
+}
+$('exitCancel').onclick=()=>$('exitBox').close()
+$('exitBox').oncancel=e=>{if($('exitNow').disabled)e.preventDefault()}
+$('exitNow').onclick=async()=>{
+ $('exitNow').disabled=$('exitCancel').disabled=true
+ $('exitNow').textContent='Closing…'
+ try{
+  const result=await post('/shutdown',{})
+  if(!result.closed)throw Error(result.error||'Restart the dashboard launcher to enable shutdown.')
+  $('exitBox').close()
+  document.body.innerHTML='<main style="max-width:440px;margin:20vh auto;padding:28px"><h1>GitUni testing is closed</h1><p style="margin:12px 0">You can close this tab. To reopen the dashboard, run <code>Testing/Run/Start-Testing.bat</code>.</p></main>'
+  document.title='GitUni testing closed'
+  window.close()
+ }catch(e){
+  $('exitNow').disabled=$('exitCancel').disabled=false
+  $('exitNow').textContent='Stop and close'
+  $('exitError').textContent=e.message
+ }
+}
+async function start(rows,terminal=false){
+ if(busy||!rows.length)return
+ if(rows.some(r=>r.env==='Live')&&!confirm('Open gituni.online for the selected checks? No repository changes will be submitted. Missing accounts will be marked Blocked.'))return
+ const opts={demo:$('demo').checked,video:$('video').checked}
+ if(rows.some(r=>r.env==='Live')){
+  await accountsReady
+  try{
+   for(const [role,k] of roles)if(rows.some(r=>r.role===role)){
+    const entered=accountInput(role,k)
+    opts[role]=entered||(savedAccounts[role]?{saved:true}:{})
+   }
+  }catch(e){$('credentials').open=true;alert(e.message);return}
+ }
+ showAccounts()
+ busy=true;run=null;paint()
+ try{let data=await post('/run',{terminal,project:config.project,ids:rows.map(x=>x.id),opts});if(data.error)throw Error(data.error);run=data;historyId='';$('history').value='';paint();poll()}catch(e){busy=false;paint();alert(e.message)}
+}
+async function poll(){try{run=await get('/status');busy=!!run&&!run.finished;paint();if(busy)setTimeout(poll,750);else {await historyList();if($('outcome').value)match();else paint()}}catch{$('state').textContent='Runner disconnected. Restart the launcher.'}}
+async function historyList(){
+ const data=await get('/catalog')
+ latest=data.latest;sessionId=data.session;sessionGroups=data.sessions||{}
+ options('history','Current session · '+(sessionGroups[sessionId]?.length||0)+' runs',[])
+ for(const [id,ids] of Object.entries(sessionGroups))if(id!==sessionId)$('history').add(new Option('Session · '+new Date(+id.slice(8)).toLocaleString()+' · '+ids.length+' runs',id))
+ for(const id of data.history)$('history').add(new Option('Run · '+new Date(+id.slice(4)).toLocaleString(),id))
+ $('history').value=historyId
+ return data.cases
+}
+$('list').onclick=e=>{let row=e.target.closest('[data-id]');if(row){choose(visible.find(x=>x.id===row.dataset.id));showSheet(selected,true)}}
+$('filters').oninput=match;$('history').onchange=async()=>{historyId=$('history').value;run=await get('/status?id='+(sessionGroups[historyId]?.at(-1)||historyId));$('outcome').value='';match()}
+$('one').onclick=()=>start([selected]);$('batch').onclick=()=>start(visible);$('mod').onclick=()=>start(visible.filter(x=>x.module===selected.module));$('again').onclick=()=>start(pool.filter(x=>lookup[x.id]?.status==='Failed'));$('stop').onclick=()=>post('/stop',{})
+$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.gitTheme=document.body.className}
+async function downloadReport(format){
+ const scope=historyId||sessionId
+ exporting=true;paint()
+ try{
+  const r=await fetch('/report?id='+encodeURIComponent(scope)+'&format='+format,{method:'POST',headers:{'X-Run-Token':token}})
+  if(!r.ok)throw Error((await r.json()).error||'Could not export results.')
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(await r.blob())
+  link.download='GitUni-'+scope+'.'+format
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }catch(e){alert(e.message)}
+ finally{exporting=false;paint()}
+}
+$('export').onclick=()=>downloadReport('csv')
+$('print').onclick=()=>downloadReport('pdf')
+function choose(r){if(!r)return;selected=r;paint();$('detail').scrollTop=0;$('list').querySelector('.chosen')?.scrollIntoView({block:'nearest'})}
+$('prev').onclick=()=>choose(visible[visible.indexOf(selected)-1])
+$('next').onclick=()=>choose(visible[visible.indexOf(selected)+1])
+$('toggle').onclick=()=>$('app').classList.toggle('menu')
+$('expand').onclick=()=>{$('summary').classList.remove('closed');$('summary').classList.toggle('big')}
+$('collapse').onclick=()=>{$('summary').classList.toggle('closed');$('collapse').innerHTML=icon($('summary').classList.contains('closed')?'up':'down')}
+document.onkeydown=e=>{if($('caseSheet').open)return;if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='/'){e.preventDefault();$('search').focus()}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();$(e.key==='ArrowDown'?'next':'prev').click()}}
+document.body.className=localStorage.gitTheme??'dark'
+;(async()=>{
+ config=await get('/settings');cases=await historyList()
+ const modules=[...new Set([...cases].sort((a,b)=>a.num-b.num).map(c=>c.module))]
+ options('module','All modules',modules)
+ options('outcome','All results',['Passed','Failed','Blocked','Not run','Skipped','Not in run'])
+ const short=['Identity & roles','Repositories','Static analysis','Code graph','Diagrams','GNN assessment','Explanations','Developer skills','Comparison','Rankings','University data','Reports & AI','Administration']
+ $('mods').innerHTML=modules.map((m,i)=>'<button title="'+esc(m)+'"><code>'+String(i+1).padStart(2,'0')+'</code>'+short[i]+'</button>').join('')
+ function selectModule(mod){if(mod&&!pool.some(r=>r.module===mod))setMode(cases.some(r=>r.module===mod&&!r.planned)?'Local':'Planned');$('module').value=mod;$('app').classList.remove('menu');match()}
+ $('module').onchange=()=>selectModule($('module').value)
+ $('mods').onclick=e=>{const b=e.target.closest('button');if(b)selectModule(b.title===$('module').value?'':b.title)}
+ setMode(config.ready?'Local':'Automated');await poll()
+})()
+</script><script src="/sheet.js"></script></html>

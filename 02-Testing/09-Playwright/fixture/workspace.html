@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitUni test fixture</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #172a3a; background: #edf3f6; font: 16px Arial, sans-serif; }
+header { padding: 21px clamp(18px, 5vw, 62px); background: #11263a; color: white; }
+header a { color: white; text-decoration: none; font-weight: bold; }
+main { width: min(92%, 880px); margin: 38px auto; }
+section { background: white; border: 1px solid #cfdee7; border-radius: 14px; padding: clamp(20px, 4vw, 38px); }
+h1 { margin: 0 0 14px; font-size: clamp(28px, 5vw, 42px); }
+p { line-height: 1.5; }
+form { display: grid; gap: 10px; max-width: 570px; }
+input, button { padding: 12px; border-radius: 6px; font: inherit; }
+input { border: 1px solid #8297a5; min-width: 0; }
+button, .action { color: white; background: #176456; border: 0; padding: 12px 16px; text-decoration: none; border-radius: 6px; width: fit-content; cursor: pointer; }
+a { color: #07554b; }
+nav { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+[role="alert"] { color: #922b35; }
+</style>
+<header><a href="/">GitUni</a> <span> / Test fixture</span></header>
+<main>
+<section id="landing" hidden>
+<h1>Analyze a public repository</h1>
+<p>Explore GitUni using a public repository or open the guest workspace.</p>
+<form id="guest-form">
+<label for="repository">GitHub repository URL</label>
+<input id="repository" autocomplete="off" placeholder="https://github.com/owner/repository">
+<p id="repo-error" role="alert" hidden>Enter a GitHub repository URL.</p>
+<button type="submit">Open explorer</button>
+</form>
+<nav><a href="/repositories">Saved repositories</a></nav>
+</section>
+<section id="explore" hidden>
+<h1>Guest explorer</h1><p id="selection"></p>
+<nav><a href="/">Back to home</a><a href="/repositories">Saved repositories</a></nav>
+</section>
+<section id="login" hidden>
+<h1>Sign in</h1>
+<form id="login-form">
+<label for="email">Email</label><input id="email" type="email" required>
+<label for="password">Password</label><input id="password" type="password" required>
+<p id="login-error" role="alert" hidden></p>
+<button type="submit">Sign in</button>
+</form>
+</section>
+<section id="repositories" hidden>
+<h1>Saved repositories</h1>
+<p>course/sample</p>
+<nav><a href="/metrics">View metrics</a><button id="sign-out">Sign out</button></nav>
+</section>
+<section id="metrics" hidden>
+<h1>Repository metrics</h1><p id="summary" role="status">Loading summary</p>
+<nav><a href="/diagrams">Open diagrams</a></nav>
+</section>
+<section id="diagrams" hidden>
+<h1>Architecture diagram</h1><p>course/sample · Source → Analysis → Report</p>
+<nav><a href="/metrics">Back to metrics</a></nav>
+</section>
+</main>
+<script>
+const current = location.pathname.slice(1) || 'landing';
+document.getElementById(current).hidden = false;
+document.querySelector('#guest-form').onsubmit = (event) => {
+  event.preventDefault();
+  const repository = document.querySelector('#repository').value.trim();
+  const valid = !repository || /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(repository);
+  document.querySelector('#repo-error').hidden = valid;
+  if (valid) location.href = '/explore' + (repository ? '?repo=' + encodeURIComponent(repository) : '');
+};
+document.querySelector('#selection').textContent = new URLSearchParams(location.search).get('repo') || 'No repository selected';
+document.querySelector('#login-form').onsubmit = async (event) => {
+  event.preventDefault();
+  const result = await fetch('/api/session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: document.querySelector('#email').value, password: document.querySelector('#password').value })
+  });
+  if (result.ok) return location.assign('/repositories');
+  const error = document.querySelector('#login-error');
+  error.textContent = (await result.json()).error;
+  error.hidden = false;
+};
+document.querySelector('#sign-out').onclick = async () => {
+  await fetch('/api/session', { method: 'DELETE' });
+  location.assign('/login');
+};
+if (current === 'metrics') {
+  fetch('/api/analysis/summary').then(async (response) => {
+    if (!response.ok) throw new Error('Summary unavailable');
+    const data = await response.json();
+    document.querySelector('#summary').textContent = data.repository + ' scored ' + data.score;
+  }).catch(() => {
+    document.querySelector('#summary').textContent = 'Summary unavailable';
+  });
+}
+</script>
+</html>

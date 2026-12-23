@@ -1,0 +1,12 @@
+**/node_modules/
+**/settings.local.json
+**/.playwright-mcp/
+**/.mcp-state/
+02-Testing/09-Playwright/playwright/.auth/
+02-Testing/09-Playwright/evidence/healer-*.txt
+02-Testing/Reports/
+02-Testing/07-Documentation/
+02-Testing/08-Original-Test-Evidence/*
+!02-Testing/08-Original-Test-Evidence/cases.json
+02-Testing/Test Register and RTM.xlsx
+/Final_Lab_Project_Using_PlayWright.docx

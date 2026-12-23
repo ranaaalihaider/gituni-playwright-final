@@ -1,0 +1,13 @@
+{
+  "name": "gituni-ast-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report ../Reports/Playwright/html",
+    "fixture": "node fixture/server.cjs",
+    "codegen": "playwright codegen --target=playwright-test --output=evidence/codegen-recording.spec.ts http://127.0.0.1:41889/",
+    "agents": "playwright init-agents --loop=codex"
+  },
+  "devDependencies": { "@playwright/test": "1.65.1", "@playwright/mcp": "0.0.75" }
+}

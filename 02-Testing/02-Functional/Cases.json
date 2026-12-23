@@ -1,0 +1,180 @@
+[
+  {
+    "type": "Functional",
+    "id": "F01",
+    "fr": "Guest",
+    "scenario": "Boundary",
+    "title": "Enter the guest workspace",
+    "input": "Submit a blank landing-page repository field",
+    "expected": "Explore page opens without a submitted repository",
+    "module": "Module 2: GitHub Integration and Repository Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "guest",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 2,
+    "description": "Enter the guest workspace. Check the deployed workflow in an isolated browser session.",
+    "pre": "Fresh guest session"
+  },
+  {
+    "type": "Functional",
+    "id": "F02",
+    "fr": "SEC-1",
+    "scenario": "Negative",
+    "title": "Check signed-out repository access",
+    "input": "Fresh session \u00e2\u2020\u2019 protected workspace",
+    "expected": "Sign-in form replaces the protected view",
+    "module": "Module 1: User Authentication, Role and Profile Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "guest",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 1,
+    "description": "Check signed-out repository access. Check the deployed workflow in an isolated browser session.",
+    "pre": "Fresh guest session"
+  },
+  {
+    "type": "Functional",
+    "id": "F03",
+    "fr": "SEC-1",
+    "scenario": "Exception",
+    "title": "Handle a missing API session",
+    "input": "Anonymous empty import request without repository data",
+    "expected": "HTTP 401 and UNAUTHORIZED",
+    "module": "Module 2: GitHub Integration and Repository Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "API",
+      "Critical"
+    ],
+    "role": "guest",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 2,
+    "description": "Handle a missing API session. Check the deployed workflow in an isolated browser session.",
+    "pre": "Fresh guest session"
+  },
+  {
+    "type": "Functional",
+    "id": "F04",
+    "fr": "FR1.2",
+    "scenario": "Positive",
+    "title": "Sign in and inspect saved repositories",
+    "input": "Test user \u00e2\u2020\u2019 repository workspace",
+    "expected": "Repositories heading and archived-view link",
+    "module": "Module 1: User Authentication, Role and Profile Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "user",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 1,
+    "description": "Sign in and inspect saved repositories. Check the deployed workflow in an isolated browser session.",
+    "pre": "user account"
+  },
+  {
+    "type": "Functional",
+    "id": "F05",
+    "fr": "Repository list",
+    "scenario": "Positive",
+    "title": "Round-trip the archive filter",
+    "input": "Show archived then hide archived, without editing records",
+    "expected": "Archive query toggles on and off",
+    "module": "Module 2: GitHub Integration and Repository Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "user",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 2,
+    "description": "Round-trip the archive filter. Check the deployed workflow in an isolated browser session.",
+    "pre": "user account"
+  },
+  {
+    "type": "Functional",
+    "id": "F06",
+    "fr": "FR5.3",
+    "scenario": "Positive",
+    "title": "Open saved analysis and inspect a diagram",
+    "input": "First completed analysis \u00e2\u2020\u2019 metrics \u00e2\u2020\u2019 diagram viewer",
+    "expected": "Same analysis identifier with metrics and diagrams",
+    "module": "Module 3: Source Code Parsing and Static Analysis",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Algorithm",
+      "Critical"
+    ],
+    "role": "user",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 3,
+    "description": "Open saved analysis and inspect a diagram. Check the deployed workflow in an isolated browser session.",
+    "pre": "user account with a completed analysis"
+  },
+  {
+    "type": "Functional",
+    "id": "F07",
+    "fr": "FR13.3",
+    "scenario": "Positive",
+    "title": "Inspect administrator operations",
+    "input": "Administrator \u00e2\u2020\u2019 overview \u00e2\u2020\u2019 jobs",
+    "expected": "Operations center and job monitor visible",
+    "module": "Module 13: Platform Administration",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "admin",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 13,
+    "description": "Inspect administrator operations. Check the deployed workflow in an isolated browser session.",
+    "pre": "admin account"
+  },
+  {
+    "type": "Functional",
+    "id": "F08",
+    "fr": "SEC-1",
+    "scenario": "Exception",
+    "title": "Show recovery when workspace navigation is offline",
+    "input": "Playwright offline context while loading repositories",
+    "expected": "Browser reports internet disconnected without receiving a response",
+    "module": "Module 2: GitHub Integration and Repository Management",
+    "env": "Live",
+    "suites": [
+      "Browser",
+      "Workflow",
+      "Critical"
+    ],
+    "role": "guest",
+    "runner": "Playwright",
+    "file": "02-Functional/browser.cjs",
+    "num": 2,
+    "description": "Show recovery when workspace navigation is offline. Check the deployed workflow in an isolated browser session.",
+    "pre": "Fresh guest session"
+  }
+]
