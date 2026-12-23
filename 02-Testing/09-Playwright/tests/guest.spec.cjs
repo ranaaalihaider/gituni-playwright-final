@@ -1,6 +1,19 @@
 const { test, expect, attachScreenshot } = require('./fixtures.cjs');
 
 test.describe('Guest explorer', { tag: '@smoke' }, () => {
+  test.describe.configure({ mode: 'default' });
+
+  test.beforeAll(async ({ playwright, baseURL }) => {
+    const request = await playwright.request.newContext({ baseURL });
+    try {
+      const response = await request.get('/');
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).toContain('GitUni test fixture');
+    } finally {
+      await request.dispose();
+    }
+  });
+
   test.beforeEach(async ({ app }) => {
     await app.landing.goto();
   });

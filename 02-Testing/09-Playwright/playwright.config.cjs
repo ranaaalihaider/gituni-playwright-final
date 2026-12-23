@@ -23,7 +23,8 @@ module.exports = defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: [/responsive\.spec\.cjs/, /seed\.spec\.ts/] },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /(?:^|[\\/])(?:ai-guest|guest)\.spec\.cjs$/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /(?:^|[\\/])(?:ai-guest|guest)\.spec\.cjs$/ },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.cjs/ }
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive\.spec\.cjs/ },
+    { name: 'codegen', use: { ...devices['Desktop Chrome'] }, testDir: './evidence', testMatch: 'codegen-recording.spec.ts' }
   ],
   webServer: [{
     command: 'node fixture/server.cjs',

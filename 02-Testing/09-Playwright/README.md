@@ -11,7 +11,9 @@ npm run report
 
 The runner starts the existing testing dashboard on port 41779 and a synthetic GitUni fixture on port 41889. The dashboard test reads the case catalog. The fixture supplies isolated test data, demo login, mockable analysis summaries and disposable CRUD records. The existing dashboard's live and local suites remain available through Run/Start-Testing.bat. They keep their original prerequisites.
 
-The Chromium project runs the functional, session, API, dashboard and screenshot checks. Firefox and WebKit repeat the guest cases. Mobile Chromium uses the Pixel 7 profile. The visual baseline is versioned for Windows Chromium. On Linux, run `npm test -- --grep-invert "@visual"` or create and review a Linux baseline with `npx playwright test --grep "@visual" --update-snapshots`. GitHub Actions runs the portable tests and uploads evidence. The workflow belongs at the repository root.
+The Chromium project runs the functional, session, API, dashboard and screenshot checks. Firefox and WebKit repeat the guest cases. Mobile Chromium uses the Pixel 7 profile. The Codegen project replays the recorded interaction. The visual baseline is versioned for Windows Chromium. On Linux, run `npm test -- --grep-invert "@visual"` or create and review a Linux baseline with `npx playwright test --grep "@visual" --update-snapshots`. GitHub Actions runs the portable tests and uploads evidence. The workflow belongs at the repository root.
+
+Run `npm run test:live` to check the deployed GitUni guest explorer and signed-out routing without credentials. This suite needs access to www.gituni.online. It saves its own HTML report and browser evidence to ../Reports/Playwright-Live.
 
 ## Evidence
 

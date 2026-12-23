@@ -5,6 +5,7 @@
   "scripts": {
     "test": "playwright test",
     "report": "playwright show-report ../Reports/Playwright/html",
+    "test:live": "playwright test --config playwright.live.config.cjs",
     "fixture": "node fixture/server.cjs",
     "codegen": "playwright codegen --target=playwright-test --output=evidence/codegen-recording.spec.ts http://127.0.0.1:41889/",
     "agents": "playwright init-agents --loop=codex"
